@@ -534,7 +534,8 @@ func (i *query) CounterByTimeRange(startTime int64, endTime int64, interval stri
 	var timeout int64 = 5000
 	var data *metricmodels.MetricQueryData = metricmodels.NewMetricQueryData()
 
-	sql := fmt.Sprintf("select count(value) as value from root.device.** group by([%s, %s), %s),level=1",
+	// count(*) 对通配符路径整体计数，避免 count(value) 展开为多个结果列后重复使用 value 别名。
+	sql := fmt.Sprintf("select count(*) from root.device.** group by([%s, %s), %s)",
 		time.GetStartTime(uint64(startTime), 0), time.GetEndTime(uint64(endTime), 0), interval)
 
 	statement, err := session.ExecuteQueryStatement(sql, &timeout)
